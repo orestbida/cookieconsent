@@ -15,7 +15,14 @@ $footer-links-gap: 1.3rem;
         background: var(--cc-bg);
         border-radius: var(--cc-modal-border-radius);
         z-index: 1;
-        overflow: hidden;
+
+        /**
+         * Scroll instead of cutting off buttons and links
+         * when the modal is higher than the viewport (zoom)
+         */
+        max-height: calc(100% - 2 * var(--cc-modal-margin));
+        overflow-x: hidden;
+        overflow-y: auto;
         box-shadow: $modal-box-shadow;
         visibility: hidden;
         opacity: 0;
@@ -422,6 +429,7 @@ $footer-links-gap: 1.3rem;
     .cm--bar{
         max-width: unset;
         width: 100vw;
+        max-height: 100%;
         left: 0;
         right: 0;
         margin: 0;
