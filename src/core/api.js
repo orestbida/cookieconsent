@@ -130,7 +130,13 @@ export const acceptService = (service, category) => {
     }
 
     updateModalToggles(service, category);
-    acceptCategory();
+
+    // A category without accepted services stays rejected, even if it is enabled by default
+    const excludedCategories = elContains(globalObj._state._acceptedCategories, category)
+        ? []
+        : [category];
+
+    acceptCategory(undefined, excludedCategories);
 };
 
 /**

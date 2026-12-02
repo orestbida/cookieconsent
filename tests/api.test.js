@@ -523,6 +523,17 @@ describe("API tests", () => {
         expect(api.acceptedCategory('ads')).toBe(false);
     })
 
+    it('Should reject a default category when none of its services are accepted before the first consent', async () => {
+        api.reset(true);
+        testConfig.lazyHtmlGeneration = true;
+        await api.run(testConfig);
+
+        api.acceptService([], 'analytics');
+        expect(api.acceptedCategory('analytics')).toBe(false);
+        expect(api.getCookie('categories')).not.toContain('analytics');
+        expect(api.getUserPreferences().rejectedCategories).toContain('analytics');
+    })
+
     it('Should run the onAccept callback of a readOnly service on the first consent', async () => {
         api.reset(true);
         window.__service1Enabled = false;
