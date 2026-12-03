@@ -33,7 +33,7 @@ const getCategoriesWithCookies = (isFirstConsent) => {
         const currentCategoryObject = state._allDefinedCategories[categoryName];
 
         return !!currentCategoryObject
-            && !currentCategoryObject.readOnly
+            && !elContains(state._readOnlyCategories, categoryName)
             && !!currentCategoryObject.autoClear;
     });
 };

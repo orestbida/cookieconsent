@@ -567,7 +567,9 @@ Mark the category as enabled by default.
 
 ### <span style="opacity: .6">[category]</span>.readOnly
 
-Treat the category as read-only/necessary (always enabled).
+Treat the category as read-only/necessary (always enabled). The user can't change its toggle.
+
+If you also set `enabled: false`, the category stays disabled instead: its toggle is unchecked and can't be changed, and the category and its services are never accepted.
 
 - **Type**: `boolean`
 - **Default**: `false`

@@ -205,7 +205,7 @@ export const retrieveEnabledCategoriesAndServices = () => {
     for (const categoryName of state._allCategoryNames) {
         const category = state._allDefinedCategories[categoryName];
 
-        if (category.readOnly || (category.enabled && !isGpcOptOutActive())) {
+        if (elContains(state._readOnlyCategories, categoryName) || (category.enabled && !isGpcOptOutActive())) {
             state._defaultEnabledCategories.push(categoryName);
             const services = state._allDefinedServices[categoryName] || {};
 
