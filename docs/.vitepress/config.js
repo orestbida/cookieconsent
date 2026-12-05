@@ -113,17 +113,17 @@ function getGuideSidebar() {
             items: [
                 { text: 'Introduction', link: '/essential/introduction' },
                 { text: 'Getting Started', link: '/essential/getting-started' },
+                { text: 'Installation', link: '/essential/installation' },
             ]
         },
         {
-            text: 'Advanced',
+            text: 'Guides',
             collapsible: true,
             items: [
                 { text: 'Language Config', link: '/advanced/language-configuration' },
                 { text: 'Scripts Management', link: '/advanced/manage-scripts' },
                 { text: 'UI Customization', link: '/advanced/ui-customization' },
                 { text: 'Callbacks and Events', link: '/advanced/callbacks-events' },
-                { text: 'Custom Attribute', link: '/advanced/custom-attribute' },
                 { text: 'Revision Management', link: '/advanced/revision-management'},
                 { text: 'Consent Logging', link: '/advanced/consent-logging'},
                 { text: 'Google Consent Mode', link: '/advanced/google-consent-mode'},
@@ -131,15 +131,11 @@ function getGuideSidebar() {
             ]
         },
         {
-            text: 'API',
+            text: 'Reference',
             items: [
                 { text: 'API Reference', link: '/reference/api-reference' },
-            ]
-        },
-        {
-            text: 'Config',
-            items: [
                 { text: 'Config Reference', link: '/reference/configuration-reference' },
+                { text: 'Custom Attribute (data-cc)', link: '/advanced/custom-attribute' },
             ]
         },
         {

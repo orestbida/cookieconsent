@@ -10,6 +10,10 @@ Valid values:
 * `accept-necessary`
 * `accept-custom`
 
+::: info When the attribute works
+The plugin adds the click listeners once, when `CookieConsent.run()` is called, to the elements that are on the page at that moment, and to the elements in the consent modal's title and description. It misses elements that are added later, for example by a framework, and elements in the consent modal's footer or in the preferences modal. For those, call the API instead, such as [`showPreferences()`](/reference/api-reference.html#showpreferences).
+:::
+
 ## show-preferencesModal
 Use this value to show the `preferencesModal`.
 
