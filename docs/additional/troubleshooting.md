@@ -19,10 +19,23 @@ Some services set their cookies in the main domain even if you are on a sub-doma
 
 You have to manually specify the `domain` field within each cookie declared in the `autoClear` object. See the [categories.autoClear](/reference/configuration-reference.html#category-autoclear) section.
 
-## Buttons stop working after client-side navigation
-Client-side routers — such as Astro's view transitions — replace the page's `<body>` without reloading the page. The consent modals keep working, since they live outside the `<body>`, but buttons with a [data-cc](/advanced/custom-attribute.html) attribute on the new page are not wired up.
+## The modals disappear after client-side navigation
+Client-side routers — such as Astro's view transitions — replace the page's `<body>` without reloading the page. The modals are appended to the `<body>`, so they are removed too, and buttons with a [data-cc](/advanced/custom-attribute.html) attribute on the new page are not wired up: `data-cc` buttons are wired up once, when `CookieConsent.run()` is called.
 
-Call `CookieConsent.run()` only once, and handle the clicks with a single listener on `document`, which is not replaced:
+Call `CookieConsent.run()` only once, and append the modals to an element that the router keeps across pages, using the [root](/reference/configuration-reference.html#root) option. The element must exist when `run()` is called. With Astro, mark it with `transition:persist`:
+
+```html
+<div id="cc-root" transition:persist></div>
+```
+
+```javascript
+CookieConsent.run({
+    root: '#cc-root',
+    // ...
+});
+```
+
+Then handle the clicks with a single listener on `document`, which is not replaced:
 
 ```javascript
 document.addEventListener('click', (event) => {

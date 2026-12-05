@@ -7,7 +7,7 @@ import { SitemapStream } from 'sitemap'
 
 const sitemapLinks = []
 
-const split = pkg.repository.url.split('/tree/');
+const split = pkg.repository.url.replace(/^git\+/, '').replace(/\.git$/, '').split('/tree/');
 const repoUrl = split[0];
 const branch = split[1] || 'master';
 const editLink = `${repoUrl}/edit/${branch}/docs/:path`;

@@ -9,7 +9,30 @@ Example result:
 
 ![google-consent-mode.png](assets/google-consent-mode.png)
 
-Include a script module as described in the [getting-started guide](../essential/getting-started.md).
+The default consent state must be set before Google Tag Manager (or `gtag.js`) loads. Add this inline script to the `<head>`, above the GTM snippet. Don't put it in your module script: module scripts run only after the page is parsed, which is too late.
+
+```html
+<script>
+    // Define dataLayer and the gtag function.
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+
+    // Set default consent to 'denied' (this should happen before changing any other dataLayer)
+    gtag('consent', 'default', {
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        analytics_storage: 'denied',
+        functionality_storage: 'denied',
+        personalization_storage: 'denied',
+        security_storage: 'denied'
+    });
+</script>
+
+<!-- Google Tag Manager snippet goes here -->
+```
+
+Then include a script module as described in the [getting-started guide](../essential/getting-started.md).
 
 ::: info
 `acceptedCategory()` and `acceptedService()` return `false` until `CookieConsent.run()` has read the user's consent. That's why the script below updates the consent state from the `onFirstConsent`, `onConsent` and `onChange` callbacks, instead of reading it right away.
@@ -18,7 +41,7 @@ Include a script module as described in the [getting-started guide](../essential
 ```javascript
 // cookieconsent-config.js
 
-import * as CookieConsent from 'https://cdn.jsdelivr.net/gh/orestbida/cookieconsent@3.0.1/dist/cookieconsent.esm.js';
+import * as CookieConsent from 'https://cdn.jsdelivr.net/gh/orestbida/cookieconsent@3.3.0/dist/cookieconsent.esm.js';
 
 const CAT_NECESSARY = "necessary";
 const CAT_ANALYTICS = "analytics";
@@ -33,21 +56,6 @@ const SERVICE_ANALYTICS_STORAGE = 'analytics_storage'
 const SERVICE_FUNCTIONALITY_STORAGE = 'functionality_storage'
 const SERVICE_PERSONALIZATION_STORAGE = 'personalization_storage'
 const SERVICE_SECURITY_STORAGE = 'security_storage'
-
-// Define dataLayer and the gtag function.
-window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-
-// Set default consent to 'denied' (this should happen before changing any other dataLayer)
-gtag('consent', 'default', {
-    [SERVICE_AD_STORAGE]: 'denied',
-    [SERVICE_AD_USER_DATA]: 'denied',
-    [SERVICE_AD_PERSONALIZATION]: 'denied',
-    [SERVICE_ANALYTICS_STORAGE]: 'denied',
-    [SERVICE_FUNCTIONALITY_STORAGE]: 'denied',
-    [SERVICE_PERSONALIZATION_STORAGE]: 'denied',
-    [SERVICE_SECURITY_STORAGE]: 'denied',
-});
 
 /** 
  * Update gtag consent according to the users choices made in CookieConsent UI

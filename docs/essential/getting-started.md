@@ -70,7 +70,7 @@ Add the stylesheet in the head section. Create a new file — `cookieconsent-con
 Import and [configure](#configuration) the plugin inside `cookieconsent-config.js`:
 
 ```javascript{1}
-import 'https://cdn.jsdelivr.net/gh/orestbida/cookieconsent@3.3.0/dist/cookieconsent.umd.js';
+import * as CookieConsent from 'https://cdn.jsdelivr.net/gh/orestbida/cookieconsent@3.3.0/dist/cookieconsent.esm.js';
 
 CookieConsent.run({
     // your config. goes here (required)
@@ -126,7 +126,7 @@ import router from './router'
 import CookieConsentVue from 'path-to-CookieConsentVue.js'
 
 createApp(App)
-    .use(router),
+    .use(router)
     .use(CookieConsentVue, {
         // your config. goes here (required)
     })
@@ -135,39 +135,24 @@ createApp(App)
 
 ### Angular
 
-Declare the `cookieconsent.css` style in the `angular.json` file:
-```json{6}
-{
-    ...
-        "build": {
-            "options": {
-                "styles": [
-                    "node_modules/vanilla-cookieconsent/dist/cookieconsent.css"
-                ]
-            }
-        }
-    ...
-}
+Add the stylesheet to your global styles, in `src/styles.css`:
+```css
+@import 'vanilla-cookieconsent/dist/cookieconsent.css';
 ```
 
-Import the module in your angular component (generally `app.component.ts`):
+Run the plugin in your root component (`src/app/app.ts`, or `app.component.ts` before Angular 20). `afterNextRender` (Angular 17+) runs only in the browser, so this also works with SSR:
 
-```javascript{2,13-17}
-import { Component, AfterViewInit } from '@angular/core';
+```typescript{1-2,7-11}
+import { Component, afterNextRender } from '@angular/core';
 import * as CookieConsent from 'vanilla-cookieconsent';
 
-@Component({
-    selector: 'app-root',
-    templateUrl: './app.component.html',
-    styleUrls: ['./app.component.css']
-})
-
-export class AppComponent implements AfterViewInit{
-    title = 'angular-javascript-demo';
-
-    ngAfterViewInit(): void{
-        CookieConsent.run({
-            // your config. goes here (required)
+@Component({ /* ... */ })
+export class App {
+    constructor() {
+        afterNextRender(() => {
+            CookieConsent.run({
+                // your config. goes here (required)
+            });
         });
     }
 }

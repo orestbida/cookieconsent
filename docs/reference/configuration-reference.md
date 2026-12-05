@@ -37,10 +37,10 @@ Changes the scripts' activation logic when consent is not valid.
 
     Setting the mode on a per-country basis (concept):
     ```javascript
-    const euCountries = ['DE', 'FR', 'IT',  ...];
+    const euCountries = ['DE', 'FR', 'IT' /* ... */];
     const userCountry = "IT";
 
-    const dynamicMode = euCountries.contains(userCountry) ? 'opt-in' : 'opt-out';
+    const dynamicMode = euCountries.includes(userCountry) ? 'opt-in' : 'opt-out';
 
     CookieConsent.run({
         mode: dynamicMode
@@ -295,13 +295,13 @@ Callback function executed when the user's preferences — such as accepted cate
   function({
       cookie: {},   // same as CookieConsent.getCookie()
       changedCategories: string[],
-      changedPreferences: {[category: string]: string[]}
+      changedServices: {[category: string]: string[]}
   }): void
   ```
 - **Example**: <br>
     ```javascript
     CookieConsent.run({
-        onChange: ({cookie, changedCategories, changedPreferences}) => {
+        onChange: ({cookie, changedCategories, changedServices}) => {
             if(changedCategories.includes('analytics')){
 
                 if(CookieConsent.acceptedCategory('analytics')){
@@ -309,13 +309,14 @@ Callback function executed when the user's preferences — such as accepted cate
                 }else{
                     // the analytics category was just disabled
                 }
+            }
 
-                if(changedServices['analytics'].includes('Google Analytics')){
-                    if(CookieConsent.acceptedService('Google Analytics', 'analytics')){
-                        // Google Analytics was just enabled
-                    }else{
-                        // Google Analytics was just disabled
-                    }
+            // 'ga' is the service's key in categories.analytics.services
+            if(changedServices['analytics'].includes('ga')){
+                if(CookieConsent.acceptedService('ga', 'analytics')){
+                    // Google Analytics was just enabled
+                }else{
+                    // Google Analytics was just disabled
                 }
             }
         }
@@ -382,7 +383,8 @@ Callback function executed when one of the modals is created and appended to the
 - **Type**:
     ```javascript
     function({
-        modalName: string
+        modalName: string,
+        modal: HTMLElement
     }): void
     ```
 
@@ -524,7 +526,7 @@ Use to define your cookie categories.
         enabled?: boolean,
         readOnly?: boolean,
         autoClear?: AutoClear,
-        services?: Service[]
+        services?: {[service: string]: Service}
     }}
     ```
 
@@ -825,7 +827,7 @@ Define the translation(s) content.
             default: 'en',
             translations: {
                 en: async () => {
-                    const res = fetch('path-to-json-translation');
+                    const res = await fetch('path-to-json-translation');
                     return await res.json();
                 }
             }

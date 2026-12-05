@@ -123,13 +123,13 @@ CookieConsent.run({
             }else{
                 // Analytics category was just disabled
             }
+        }
 
-            if(changedServices['analytics'].includes('Google Analytics')){
-                if(CookieConsent.acceptedService('Google Analytics', 'analytics')){
-                    // Google Analytics was just enabled
-                }else{
-                    // Google Analytics was just disabled
-                }
+        if(changedServices['analytics'].includes('Google Analytics')){
+            if(CookieConsent.acceptedService('Google Analytics', 'analytics')){
+                // Google Analytics was just enabled
+            }else{
+                // Google Analytics was just disabled
             }
         }
     }

@@ -33,15 +33,35 @@ fs.writeFileSync(readmePath, readmeContent);
 
 console.log(`Version updated to ${version} in Readme.md successfully.`);
 
-const gettingStartedPath = path.join(process.cwd(), 'docs', 'essential', 'getting-started.md');
-let gettingStartedContent = fs.readFileSync(gettingStartedPath, 'utf8');
-
 const oldVersionRegex2 = /cookieconsent@(v?\d+\.\d+\.\d+)/g;
-gettingStartedContent = gettingStartedContent.replace(oldVersionRegex2, `cookieconsent@${version}`);
 
-fs.writeFileSync(gettingStartedPath, gettingStartedContent);
+/**
+ * @param {string} dir
+ * @returns {string[]} markdown files, without node_modules and dot folders
+ */
+const findMarkdownFiles = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
+    const entryPath = path.join(dir, entry.name);
 
-console.log(`Version updated to ${version} in getting-started.md successfully.`);
+    if (entry.isDirectory())
+        return entry.name === 'node_modules' || entry.name.startsWith('.') ? [] : findMarkdownFiles(entryPath);
+
+    return entry.name.endsWith('.md') ? [entryPath] : [];
+});
+
+const docFiles = findMarkdownFiles('docs');
+
+const changedDocFiles = [];
+
+for (const file of docFiles) {
+    const content = fs.readFileSync(file, 'utf8');
+    const newContent = content.replace(oldVersionRegex2, `cookieconsent@${version}`);
+
+    if (newContent !== content) {
+        fs.writeFileSync(file, newContent);
+        changedDocFiles.push(file);
+        console.log(`Version updated to ${version} in ${file} successfully.`);
+    }
+}
 
 /**
  * Run rollup directly: "pnpm run" can trigger an install first, which rewrites the lockfile.
@@ -51,7 +71,7 @@ try {
     execSync('npx rollup --config ./rollup-full.config.mjs', { stdio: 'inherit' });
     execSync('npx rollup --config ./rollup-core.config.mjs', { stdio: 'inherit' });
     fs.rmSync(path.join(process.cwd(), 'src_tmp'), { recursive: true, force: true });
-    execSync('git add package.json Readme.md docs/essential/getting-started.md dist');
+    execSync(`git add package.json Readme.md dist ${changedDocFiles.join(' ')}`);
     execSync(`git commit -m "build: bump version to ${version}"`);
 } catch (error) {
     console.error('Error committing changes:', error.message);
