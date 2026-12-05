@@ -93,6 +93,28 @@ You can add the `'!'` before the service name to run some clean-up logic when th
     // Executed when the "Google Analytics" service is disabled
 </script>
 ```
+### Services without a script tag
+
+A service does not need a `<script>` tag. If your application loads it from JavaScript, register the same service in the category's `services` object so it appears in the preferences modal and is included in the saved consent record. Use `onAccept` and `onReject` to start and stop the integration:
+
+```javascript
+CookieConsent.run({
+    categories: {
+        analytics: {
+            services: {
+                posthog: {
+                    label: 'PostHog',
+                    onAccept: () => startPostHog(),
+                    onReject: () => stopPostHog()
+                }
+            }
+        }
+    }
+});
+```
+
+Here, `startPostHog` and `stopPostHog` are your own functions that initialize and disable the integration. The service key (`posthog` in this example) is also the name to pass to [`acceptedService`](/reference/api-reference.html#acceptedservice) and [`acceptService`](/reference/api-reference.html#acceptservice).
+
 <br>
 
 ## Using callbacks/events
