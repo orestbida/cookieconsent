@@ -488,3 +488,99 @@ describe('Modal timers after reset', () => {
         expect(errors).toEqual([]);
     })
 })
+
+describe('readOnly category with enabled: false', () => {
+
+    let adsAccepted;
+
+    const lockedOffConfig = () => ({
+        ...basicConfig,
+        mode: 'opt-in',
+        categories: {
+            necessary: { enabled: true, readOnly: true },
+            ads: {
+                enabled: false,
+                readOnly: true,
+                autoClear: { cookies: [{ name: '_ad' }] },
+                services: {
+                    adService: { label: 'Ad service', onAccept: () => { adsAccepted = true; } }
+                }
+            }
+        }
+    });
+
+    const adsToggle = () => globalObj._dom._categoryCheckboxInputs['ads'];
+    const adServiceToggle = () => globalObj._dom._serviceCheckboxInputs['ads']['adService'];
+
+    beforeEach(() => {
+        api = CookieConsent;
+        adsAccepted = false;
+    })
+
+    afterEach(() => {
+        api.reset(true);
+    })
+
+    it('Should show the category toggles unchecked and disabled', async () => {
+        await api.run(lockedOffConfig());
+        api.showPreferences();
+
+        expect(adsToggle().checked).toBe(false);
+        expect(adsToggle().disabled).toBe(true);
+        expect(adServiceToggle().checked).toBe(false);
+        expect(adServiceToggle().disabled).toBe(true);
+    })
+
+    it('Should not accept the category or its services on accept all', async () => {
+        document.cookie = '_ad=1';
+        await api.run(lockedOffConfig());
+        fireClickEvent(globalObj._dom._cmAcceptAllBtn);
+
+        expect(document.cookie).not.toContain('_ad=');
+
+        expect(api.acceptedCategory('ads')).toBe(false);
+        expect(api.acceptedService('adService', 'ads')).toBe(false);
+        expect(adsAccepted).toBe(false);
+        expect(api.getCookie('categories')).toEqual(['necessary']);
+        expect(api.getUserPreferences().acceptType).toBe('all');
+
+        api.showPreferences();
+        expect(adsToggle().checked).toBe(false);
+    })
+
+    it('Should not accept the category through the API', async () => {
+        await api.run(lockedOffConfig());
+
+        api.acceptCategory(['ads']);
+        expect(api.acceptedCategory('ads')).toBe(false);
+
+        expect(api.acceptService('adService', 'ads')).toBe(false);
+        expect(api.acceptedCategory('ads')).toBe(false);
+        expect(api.acceptedService('adService', 'ads')).toBe(false);
+        expect(adsAccepted).toBe(false);
+    })
+
+    it('Should not enable the category before consent when mode="opt-out"', async () => {
+        await api.run({ ...lockedOffConfig(), mode: 'opt-out' });
+
+        expect(api.acceptedCategory('ads')).toBe(false);
+        expect(adsAccepted).toBe(false);
+    })
+
+    it('Should not accept the category saved in an older cookie', async () => {
+        const config = lockedOffConfig();
+        config.categories.ads.readOnly = false;
+        await api.run(config);
+        api.acceptCategory('all');
+        expect(api.acceptedCategory('ads')).toBe(true);
+
+        api.reset();
+        adsAccepted = false;
+        await api.run(lockedOffConfig());
+
+        expect(api.validConsent()).toBe(true);
+        expect(api.acceptedCategory('ads')).toBe(false);
+        expect(api.acceptedService('adService', 'ads')).toBe(false);
+        expect(adsAccepted).toBe(false);
+    })
+})

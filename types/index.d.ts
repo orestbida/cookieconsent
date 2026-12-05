@@ -127,6 +127,8 @@ declare namespace CookieConsent {
         /**
          * Treat the category as necessary. The user won't be able to disable the category.
          *
+         * With `enabled: false`, the category is locked off instead: it can't be enabled.
+         *
          * @default false
          */
         readOnly?: boolean

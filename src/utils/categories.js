@@ -10,6 +10,16 @@ import { dispatchInputChangeEvent } from './dom';
 import { isArray, isObject, isString } from './type-guards';
 
 /**
+ * A readOnly category with `enabled: false` is locked off:
+ * it can't be accepted and its toggle stays unchecked
+ * @param {string} categoryName
+ */
+export const isDisabledReadOnly = (categoryName) => {
+    const category = globalObj._state._allDefinedCategories[categoryName];
+    return !!category.readOnly && category.enabled === false;
+};
+
+/**
  * Store categories and services' config. details
  * @param {string[]} allCategoryNames
  */
@@ -35,7 +45,7 @@ export const fetchCategoriesAndServices = (allCategoryNames) => {
         /**
          * Keep track of readOnly categories
          */
-        if (currCategory.readOnly) {
+        if (currCategory.readOnly && !isDisabledReadOnly(categoryName)) {
             _readOnlyCategories.push(categoryName);
             _acceptedServices[categoryName] = serviceNames;
         }
@@ -148,7 +158,8 @@ export const resolveEnabledCategories = (categories, excludedCategories) => {
     // Remove invalid and excluded categories
     enabledCategories = enabledCategories.filter(category =>
         elContains(_allCategoryNames, category) &&
-        !elContains(excludedCategories, category)
+        !elContains(excludedCategories, category) &&
+        !isDisabledReadOnly(category)
     );
 
     /**
@@ -228,7 +239,7 @@ export const isToggleChecked = (categoryName, serviceName, useAcceptedState) => 
     const state = globalObj._state;
 
     if (state._allDefinedCategories[categoryName].readOnly)
-        return true;
+        return !isDisabledReadOnly(categoryName);
 
     if (!useAcceptedState)
         return elContains(state._defaultEnabledCategories, categoryName);
@@ -349,7 +360,7 @@ export const resolveAcceptType = () => {
     const { _acceptedCategories, _allCategoryNames, _readOnlyCategories } = globalObj._state;
     const nAcceptedCategories = _acceptedCategories.length;
 
-    if (nAcceptedCategories === _allCategoryNames.length)
+    if (nAcceptedCategories === _allCategoryNames.filter(name => !isDisabledReadOnly(name)).length)
         type = 'all';
     else if (nAcceptedCategories === _readOnlyCategories.length)
         type = 'necessary';

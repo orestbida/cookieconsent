@@ -1,5 +1,6 @@
 import {
     getCurrentCategoriesState,
+    isDisabledReadOnly,
     isGpcOptOutActive,
     resolveEnabledCategories,
     resolveEnabledServices,
@@ -125,6 +126,7 @@ export const acceptService = (service, category) => {
         || !isString(category)
         || !elContains(_allCategoryNames, category)
         || getKeys(_allDefinedServices[category]).length === 0
+        || isDisabledReadOnly(category)
     ) {
         return false;
     }
@@ -623,7 +625,7 @@ const retrieveState = () => {
     if (!state._invalidConsent) {
         /**
          * Ignore categories and services that are no longer in the config;
-         * readOnly categories always have all their services accepted
+         * readOnly categories always have all their services accepted, unless disabled
          */
         for (const categoryName of state._allCategoryNames) {
             const savedServices = services && services[categoryName];
@@ -631,6 +633,8 @@ const retrieveState = () => {
 
             if (elContains(state._readOnlyCategories, categoryName))
                 state._acceptedServices[categoryName] = definedServices;
+            else if (isDisabledReadOnly(categoryName))
+                state._acceptedServices[categoryName] = [];
             else if (isArray(savedServices))
                 state._acceptedServices[categoryName] = savedServices.filter(service => elContains(definedServices, service));
             else if (!elContains(categories, categoryName))
@@ -641,7 +645,7 @@ const retrieveState = () => {
 
         setAcceptedCategories([
             ...state._readOnlyCategories,
-            ...categories.filter(category => elContains(state._allCategoryNames, category))
+            ...categories.filter(category => elContains(state._allCategoryNames, category) && !isDisabledReadOnly(category))
         ]);
     } else {
         if (config.mode === OPT_OUT_MODE) {
