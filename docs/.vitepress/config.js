@@ -26,7 +26,7 @@ export default defineConfig({
             copyright: 'Copyright © 2020-present Orest Bida'
         },
         socialLinks: [
-            { icon: 'github', link: pkg.repository.url }
+            { icon: 'github', link: repoUrl }
         ],
 
         editLink: {

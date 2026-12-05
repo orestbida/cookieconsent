@@ -78,7 +78,7 @@ Manages consent revisions; useful if you'd like to ask your users again for cons
 
 ## manageScriptTags
 
-Intercepts all `<script>` tags with a `data-category` attribute, and enables them based on the accepted categories.  Check out the [scripts management](/advanced/manage-scripts.html#using-script-tags) section for details and examples.
+Intercepts all `<script>` tags with a `data-category` attribute, and enables them based on the accepted categories.  Check out the [scripts management](/advanced/manage-scripts.html#how-to-block-manage-a-script-tag) section for details and examples.
 
 - **Type**: `boolean`
 - **Default**: `true`
