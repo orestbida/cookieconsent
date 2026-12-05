@@ -12,7 +12,7 @@ Load the stylesheet in the `<head>`, and a new `cookieconsent-config.js` file at
 <html>
     <head>
         <!-- head content -->
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orestbida/cookieconsent@3.3.0/dist/cookieconsent.css">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orestbida/cookieconsent@3.3.1/dist/cookieconsent.css">
     </head>
     <body>
         <!-- body content -->
@@ -26,7 +26,7 @@ Load the stylesheet in the `<head>`, and a new `cookieconsent-config.js` file at
 Create `cookieconsent-config.js` next to your page. Every config needs [`categories`](/reference/configuration-reference.html#categories) and [`language`](/reference/configuration-reference.html#language):
 
 ```javascript
-import * as CookieConsent from 'https://cdn.jsdelivr.net/gh/orestbida/cookieconsent@3.3.0/dist/cookieconsent.esm.js';
+import * as CookieConsent from 'https://cdn.jsdelivr.net/gh/orestbida/cookieconsent@3.3.1/dist/cookieconsent.esm.js';
 
 CookieConsent.run({
     categories: {

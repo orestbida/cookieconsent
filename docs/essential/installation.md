@@ -9,19 +9,19 @@ Steps 3 and 4 have a tab for each framework. The other steps are the same everyw
 ::: code-group
 
 ```sh [npm]
-npm i vanilla-cookieconsent@3.3.0
+npm i vanilla-cookieconsent@3.3.1
 ```
 
 ```sh [pnpm]
-pnpm add vanilla-cookieconsent@3.3.0
+pnpm add vanilla-cookieconsent@3.3.1
 ```
 
 ```sh [yarn]
-yarn add vanilla-cookieconsent@3.3.0
+yarn add vanilla-cookieconsent@3.3.1
 ```
 
 ```sh [bun]
-bun add vanilla-cookieconsent@3.3.0
+bun add vanilla-cookieconsent@3.3.1
 ```
 
 :::

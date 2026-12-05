@@ -41,7 +41,7 @@ Then include a script module as described in the [getting-started guide](../esse
 ```javascript
 // cookieconsent-config.js
 
-import * as CookieConsent from 'https://cdn.jsdelivr.net/gh/orestbida/cookieconsent@3.3.0/dist/cookieconsent.esm.js';
+import * as CookieConsent from 'https://cdn.jsdelivr.net/gh/orestbida/cookieconsent@3.3.1/dist/cookieconsent.esm.js';
 
 const CAT_NECESSARY = "necessary";
 const CAT_ANALYTICS = "analytics";
