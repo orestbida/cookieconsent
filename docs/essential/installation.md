@@ -2,7 +2,7 @@
 
 How to add CookieConsent to an app that uses npm and a bundler, such as React, Vue, Next.js or Angular. For a plain HTML website, follow [Getting Started](/essential/getting-started) instead.
 
-Steps 1, 2, 4 and 5 are the same for every framework. Step 3 shows where each framework runs the code.
+Steps 3 and 4 have a tab for each framework. The other steps are the same everywhere.
 
 ## 1. Install the package
 
@@ -20,11 +20,15 @@ pnpm add vanilla-cookieconsent@3.3.0
 yarn add vanilla-cookieconsent@3.3.0
 ```
 
+```sh [bun]
+bun add vanilla-cookieconsent@3.3.0
+```
+
 :::
 
 ## 2. Create the config file
 
-Create `cookieconsent-config.js`. It loads the stylesheet and exports a function that starts the plugin:
+Create `cookieconsent-config.js`. It loads the stylesheet and exports a function that starts the plugin. See the [Configuration reference](/reference/configuration-reference) for every option:
 
 ```javascript
 import 'vanilla-cookieconsent/dist/cookieconsent.css';
@@ -77,32 +81,22 @@ export const runCookieConsent = () => {
 };
 ```
 
-In a TypeScript project, name it `cookieconsent-config.ts`: the code is the same, and the package ships its own types. See the [Configuration reference](/reference/configuration-reference) for all the options.
-
-Where to put it:
-
-| Framework | Config file |
-| --- | --- |
-| React, Vue, Solid, Astro | `src/cookieconsent-config.js` |
-| Next.js (App Router) | `app/cookieconsent-config.js` |
-| Nuxt 4 | `app/cookieconsent-config.js` |
-| SvelteKit | `src/lib/cookieconsent-config.js` |
-| Angular | `src/app/cookieconsent-config.ts`, without the CSS import (see [Angular](#angular)) |
+Name it `cookieconsent-config.ts` in a TypeScript project: the code is the same. Step 3 shows where each framework keeps it.
 
 ## 3. Run it in the browser
 
-The plugin needs the browser, so call `runCookieConsent()` once, after your app has rendered in the browser.
+Call `runCookieConsent()` once, after your app has rendered in the browser:
 
-### React
+::: code-group
 
-Call it from an effect in your root component, `src/App.jsx`:
-
-```jsx
+```jsx [React]
+// src/App.jsx (config in src/cookieconsent-config.js)
 import { useEffect } from 'react';
 import { runCookieConsent } from './cookieconsent-config';
 
 export default function App() {
     useEffect(() => {
+        // StrictMode runs this twice in development: the plugin still starts once
         runCookieConsent();
     }, []);
 
@@ -110,13 +104,9 @@ export default function App() {
 }
 ```
 
-React's `StrictMode` runs effects twice in development. That's fine: the plugin starts only once.
-
-### Next.js
-
-With the App Router, create a client component, `app/CookieConsentBanner.jsx`:
-
-```jsx
+```jsx [Next.js]
+// app/CookieConsentBanner.jsx (config in app/cookieconsent-config.js)
+// With a src/ folder, use src/app/
 'use client';
 
 import { useEffect } from 'react';
@@ -129,29 +119,20 @@ export default function CookieConsentBanner() {
 
     return null;
 }
-```
 
-Render it in your root layout, `app/layout.jsx`:
-
-```jsx{1,7}
+// app/layout.jsx: render it in your root layout
 import CookieConsentBanner from './CookieConsentBanner';
 
 // ...
-<html lang="en">
-    <body>
-        {children}
-        <CookieConsentBanner />
-    </body>
-</html>
+<body>
+    {children}
+    <CookieConsentBanner />
+</body>
 ```
 
-Effects never run on the server, so this works with server rendering. With a `src/` folder, put the files in `src/app/`.
-
-### Vue
-
-Call it when your root component is mounted, in `src/App.vue`:
-
-```vue
+```vue [Vue]
+<!-- src/App.vue (config in src/cookieconsent-config.js) -->
+<!-- In TypeScript projects, use <script setup lang="ts"> -->
 <script setup>
 import { onMounted } from 'vue';
 import { runCookieConsent } from './cookieconsent-config';
@@ -162,13 +143,10 @@ onMounted(() => {
 </script>
 ```
 
-In a TypeScript project, use `<script setup lang="ts">`.
-
-### Nuxt
-
-Create a plugin that runs only in the browser (note the `.client` suffix), `app/plugins/cookieconsent.client.js`:
-
-```javascript
+```javascript [Nuxt]
+// app/plugins/cookieconsent.client.js (config in app/cookieconsent-config.js)
+// The .client suffix runs it only in the browser.
+// Nuxt 3 without an app/ folder: use plugins/, and put the config in the project root
 import { runCookieConsent } from '~/cookieconsent-config';
 
 export default defineNuxtPlugin(() => {
@@ -176,13 +154,9 @@ export default defineNuxtPlugin(() => {
 });
 ```
 
-On Nuxt 3, without the `app/` folder, use `plugins/` and put the config file in the project root.
-
-### SvelteKit
-
-Call it from your root layout, `src/routes/+layout.svelte`:
-
-```svelte
+```svelte [SvelteKit]
+<!-- src/routes/+layout.svelte (config in src/lib/cookieconsent-config.js) -->
+<!-- Without SvelteKit, call it from onMount in src/App.svelte -->
 <script>
     import { onMount } from 'svelte';
     import { runCookieConsent } from '../lib/cookieconsent-config';
@@ -197,14 +171,9 @@ Call it from your root layout, `src/routes/+layout.svelte`:
 {@render children()}
 ```
 
-`onMount` runs only in the browser. Without SvelteKit, put the config file in `src/lib/` too, and call `runCookieConsent()` from `onMount` in `src/App.svelte`.
-
-### Solid
-
-Call it once your root component has rendered, in `src/App.jsx`:
-
-```jsx
-import { onSettled } from 'solid-js';
+```jsx [Solid]
+// src/App.jsx (config in src/cookieconsent-config.js)
+import { onSettled } from 'solid-js'; // Solid 1.x: onMount
 import { runCookieConsent } from './cookieconsent-config';
 
 export default function App() {
@@ -216,15 +185,15 @@ export default function App() {
 }
 ```
 
-On Solid 1.x, use `onMount` instead of `onSettled`.
-
-### Astro
-
-Add a script to the layout that all your pages use, `src/layouts/Layout.astro`. Astro bundles it and runs it in the browser, once per page load:
-
-```astro
+```astro [Astro]
+<!-- src/layouts/Layout.astro (config in src/cookieconsent-config.js) -->
+<!-- Astro bundles the script and runs it once per page load -->
 <body>
     <slot />
+
+    <!-- Only with <ClientRouter />: Astro replaces the <body> on every page change.
+         Keep the modals in this element, and add root: '#cc-root' to your config. -->
+    <div id="cc-root" transition:persist></div>
 
     <script>
         import { runCookieConsent } from '../cookieconsent-config';
@@ -233,40 +202,18 @@ Add a script to the layout that all your pages use, `src/layouts/Layout.astro`. 
 </body>
 ```
 
-::: warning View transitions
-With `<ClientRouter />`, Astro replaces the `<body>` on every page change, which removes the modals. Add an element that Astro keeps, before the script, and set it as the [`root`](/reference/configuration-reference.html#root) in your config:
-
-```astro
-<div id="cc-root" transition:persist></div>
-```
-
-```javascript
-return run({
-    root: '#cc-root',
-    // ...
-});
-```
-
-Buttons with a `data-cc` attribute also stop working after a page change, unless they are inside an element with `transition:persist`. See [Troubleshooting](/additional/troubleshooting.html#the-modals-disappear-after-client-side-navigation).
-:::
-
-### Angular
-
-Angular doesn't load CSS from TypeScript files, so remove the CSS import from the config file (`src/app/cookieconsent-config.ts`) and add the stylesheet to your global styles, `src/styles.css`:
-
-```css
-@import 'vanilla-cookieconsent/dist/cookieconsent.css';
-```
-
-Call it after the first render, in your root component (`src/app/app.ts`, or `app.component.ts` before Angular 20):
-
-```typescript
+```typescript [Angular]
+// src/app/app.ts, or app.component.ts before Angular 20
+// Config in src/app/cookieconsent-config.ts, without the CSS import:
+// Angular loads the stylesheet from src/styles.css instead:
+// @import 'vanilla-cookieconsent/dist/cookieconsent.css';
 import { Component, afterNextRender } from '@angular/core';
 import { runCookieConsent } from './cookieconsent-config';
 
 @Component({ /* ... */ })
 export class App {
     constructor() {
+        // never runs on the server, so this works with SSR (Angular 17+)
         afterNextRender(() => {
             runCookieConsent();
         });
@@ -274,15 +221,15 @@ export class App {
 }
 ```
 
-`afterNextRender` (Angular 17+) never runs on the server, so this works with SSR.
+:::
 
 ## 4. Add a preferences button
 
-Let users change their choice later, for example from a link in your footer. Import `showPreferences()` and call it on click:
+Let users change their choice later, for example from a link in your footer:
 
 ::: code-group
 
-```jsx [React / Next.js / Solid]
+```jsx [React]
 import { showPreferences } from 'vanilla-cookieconsent';
 
 // ...
@@ -291,7 +238,19 @@ import { showPreferences } from 'vanilla-cookieconsent';
 </button>
 ```
 
-```vue [Vue / Nuxt]
+```jsx [Next.js]
+// needs 'use client', like any component with an onClick
+'use client';
+
+import { showPreferences } from 'vanilla-cookieconsent';
+
+// ...
+<button type="button" onClick={() => showPreferences()}>
+    Cookie preferences
+</button>
+```
+
+```vue [Vue]
 <script setup>
 import { showPreferences } from 'vanilla-cookieconsent';
 </script>
@@ -303,7 +262,19 @@ import { showPreferences } from 'vanilla-cookieconsent';
 </template>
 ```
 
-```svelte [Svelte]
+```vue [Nuxt]
+<script setup>
+import { showPreferences } from 'vanilla-cookieconsent';
+</script>
+
+<template>
+    <button type="button" @click="showPreferences()">
+        Cookie preferences
+    </button>
+</template>
+```
+
+```svelte [SvelteKit]
 <script>
     import { showPreferences } from 'vanilla-cookieconsent';
 </script>
@@ -311,6 +282,21 @@ import { showPreferences } from 'vanilla-cookieconsent';
 <button type="button" onclick={() => showPreferences()}>
     Cookie preferences
 </button>
+```
+
+```jsx [Solid]
+import { showPreferences } from 'vanilla-cookieconsent';
+
+// ...
+<button type="button" onClick={() => showPreferences()}>
+    Cookie preferences
+</button>
+```
+
+```html [Astro]
+<!-- Astro pages are plain HTML, so the data-cc attribute works.
+     With <ClientRouter />, put it inside an element with transition:persist. -->
+<button type="button" data-cc="show-preferencesModal">Cookie preferences</button>
 ```
 
 ```typescript [Angular]
@@ -329,16 +315,6 @@ export class Footer {
 ```
 
 :::
-
-In Next.js, the component with the button needs `'use client'`, like any component with an `onClick`.
-
-In Astro, whose pages are plain HTML, add the [`data-cc`](/advanced/custom-attribute) attribute instead:
-
-```html
-<button type="button" data-cc="show-preferencesModal">Cookie preferences</button>
-```
-
-In the other frameworks, prefer `showPreferences()`: the `data-cc` attribute only works on elements that are on the page when `runCookieConsent()` runs, so it misses buttons that your app renders later.
 
 ## 5. Load your scripts after consent
 

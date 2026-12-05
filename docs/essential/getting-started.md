@@ -6,7 +6,7 @@ Using React, Vue, Next.js, Angular or another framework? Follow the [Installatio
 
 ## 1. Add the stylesheet and your config file
 
-Load the stylesheet in the `<head>`, and a new file — `cookieconsent-config.js` — at the end of the `<body>`:
+Load the stylesheet in the `<head>`, and a new `cookieconsent-config.js` file at the end of the `<body>`:
 
 ```html{4,8}
 <html>

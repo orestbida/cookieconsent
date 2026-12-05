@@ -204,9 +204,9 @@ Changes the scripts' activation logic when consent is not valid.
 * **Default**: `'opt-in'`
 * **Details**:
 
-    `opt-in`: scripts — configured under a specific category — will run only if the user accepts that category (GDPR compliant).
+    `opt-in`: the scripts of a category run only if the user accepts that category (GDPR compliant).
 
-    `opt-out`: scripts — configured under a specific category which has `enabled: true` — will run automatically (it is generally not GDPR compliant).
+    `opt-out`: the scripts of a category with `enabled: true` run right away (generally not GDPR compliant).
     Once the user has provided consent, this option is ignored.
 
 * **Example**:
@@ -464,7 +464,7 @@ This callback function is also executed on revision change.
 
 ## onChange
 
-Callback function executed when the user's preferences — such as accepted categories and services — change.
+Callback function executed when the user changes their preferences, such as the accepted categories or services.
 
 - **Type**:
   ```javascript

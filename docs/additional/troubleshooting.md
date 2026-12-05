@@ -7,20 +7,22 @@ Issues you might encounter and possible fixes.
 Check your path in the browser window, and make sure it begins with either `http` or `https`. If it is something else, chances are that you haven't set-up a [Web Server](https://developer.mozilla.org/en-US/docs/Learn/Common_questions/What_is_a_web_server).
 
 ## Incorrect paths
-Verify that all paths — pointing to the files — are correct.
+Verify that all the paths to the files are correct.
 
 ## Some cookies are not deleted
 Check the cookie's path and domain and make sure they match your configuration.
 
-Some services — such as GA4 — might re create the deleted cookie and require you to explicitly disable the tracking using their own API.
+Some services, such as GA4, might re-create the deleted cookie and require you to explicitly disable the tracking using their own API.
 
 ## Some cookies are not deleted on subdomains
 Some services set their cookies in the main domain even if you are on a sub-domain. The plugin is unaware of this and just searches for cookies in the current sub-domain.
 
 You have to manually specify the `domain` field within each cookie declared in the `autoClear` object. See the [categories.autoClear](/reference/configuration-reference.html#category-autoclear) section.
 
+<span id="buttons-stop-working-after-client-side-navigation"></span>
+
 ## The modals disappear after client-side navigation
-Client-side routers — such as Astro's view transitions — replace the page's `<body>` without reloading the page. The modals are appended to the `<body>`, so they are removed too, and buttons with a [data-cc](/advanced/custom-attribute.html) attribute on the new page are not wired up: `data-cc` buttons are wired up once, when `CookieConsent.run()` is called.
+Client-side routers, such as Astro's view transitions, replace the page's `<body>` without reloading the page. The modals are appended to the `<body>`, so they are removed too, and buttons with a [data-cc](/advanced/custom-attribute.html) attribute on the new page are not wired up: `data-cc` buttons are wired up once, when `CookieConsent.run()` is called.
 
 Call `CookieConsent.run()` only once, and append the modals to an element that the router keeps across pages, using the [root](/reference/configuration-reference.html#root) option. The element must exist when `run()` is called. With Astro, mark it with `transition:persist`:
 

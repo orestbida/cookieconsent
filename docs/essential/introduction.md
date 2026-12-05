@@ -1,5 +1,5 @@
 # Introduction
-CookieConsent is a free, open-source plugin that shows a consent banner and runs your scripts — and so their cookies — only after the user accepts them. It is written in vanilla JavaScript and works with any website or framework.
+CookieConsent is a free, open-source plugin that shows a consent banner and holds back your scripts, and the cookies they set, until the user accepts them. It is written in vanilla JavaScript and works with any website or framework.
 
 ## Is CookieConsent the right tool for you?
 Before you start, keep in mind that: <br><br>

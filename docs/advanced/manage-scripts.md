@@ -69,7 +69,7 @@ You can set a custom script type via the `data-type` attribute. E.g. to set the 
 
 ### Services
 ::: info What is a service
-A service represents a script — or a group of scripts — associated to a name, that appears inside the Preferences Modal with its own toggle. You can also [configure a service internally](/reference/configuration-reference.html#category-services) via the configuration object.
+A service is a named script, or group of scripts, that appears in the preferences modal with its own toggle. You can also [configure a service internally](/reference/configuration-reference.html#category-services) via the configuration object.
 :::
 
 You can define a service by adding the following attribute:
@@ -138,5 +138,5 @@ CookieConsent.run({
 
 
 ::: info
-A `<script>` tag can be enabled and disabled at most once, unlike the `onChange` callback — or its equivalent event listener — which can be executed multiple times.
+A `<script>` tag can be enabled and disabled at most once, unlike the `onChange` callback (or its event listener), which can run many times.
 :::
