@@ -575,4 +575,26 @@ describe("API tests", () => {
         expect(api.validConsent()).toBe(true);
         expect(htmlHasClass(consentModalClassToggle)).toBe(false);
     })
+
+    it('Should keep the onload and style attributes of a script it runs', async () => {
+        api.reset(true);
+
+        window.__scriptLoaded = jest.fn();
+        window.__nextScriptRan = false;
+        document.body.innerHTML = `
+            <script type="text/plain" data-category="analytics" data-src="https://example.com/a.js" onload="__scriptLoaded()" style="display: none"></script>
+            <script type="text/plain" data-category="analytics">window.__nextScriptRan = true</script>
+        `;
+        await api.run(testConfig);
+        api.acceptCategory('analytics');
+
+        const script = document.querySelector('script[src="https://example.com/a.js"]');
+        expect(script.getAttribute('onload')).toBe('__scriptLoaded()');
+        expect(script.getAttribute('style')).toBe('display: none');
+        expect(window.__nextScriptRan).toBe(false);
+
+        script.dispatchEvent(new Event('load'));
+        expect(window.__scriptLoaded).toHaveBeenCalledTimes(1);
+        expect(window.__nextScriptRan).toBe(true);
+    })
 })
