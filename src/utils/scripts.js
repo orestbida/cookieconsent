@@ -145,13 +145,16 @@ export const manageExistingScripts = () => {
 
             freshScript.textContent = currScript.innerHTML;
 
-            // Copy attributes over to the new "revived" script; properties are
-            // preferred since some values (e.g. `nonce`) are hidden from attributes
+            // Copy attributes over to the new "revived" script; string properties are
+            // preferred since some values (e.g. `nonce`) are hidden from attributes.
+            // Other properties, such as `onload` (a function) or `style` (an object),
+            // would not read back as the attribute they come from
             for (const {nodeName} of currScript.attributes) {
+                const property = currScript[nodeName];
                 setAttribute(
                     freshScript,
                     nodeName,
-                    currScript[nodeName] || getAttribute(currScript, nodeName)
+                    typeof property === 'string' && property || getAttribute(currScript, nodeName)
                 );
             }
 
@@ -171,10 +174,11 @@ export const manageExistingScripts = () => {
             // try loading it sequentially
             if (externalScript) {
                 // load script sequentially => the next script will not be loaded
-                // until the current's script onload event triggers
-                freshScript.onload = freshScript.onerror = () => {
-                    loadScriptsHelper(scripts, ++index);
-                };
+                // until the current's script load event triggers. Listeners
+                // leave the script's own onload/onerror attributes in place
+                const loadNextScript = () => loadScriptsHelper(scripts, ++index);
+                freshScript.addEventListener('load', loadNextScript);
+                freshScript.addEventListener('error', loadNextScript);
             }
 
             // Replace current "sleeping" script with the new "revived" one
