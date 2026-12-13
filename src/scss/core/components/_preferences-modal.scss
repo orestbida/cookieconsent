@@ -340,6 +340,13 @@ $service-toggle-knob-icon-width: 1.7px;
         position: absolute;
         cursor: pointer;
         display: block;
+
+        /**
+         * Firefox starts a text selection at the beginning of the modal
+         * when the pointer moves slightly while pressing the switch
+         */
+        -webkit-user-select: none;
+        user-select: none;
         top: 50%;
         left: 0;
         min-height: 24px;
