@@ -365,7 +365,6 @@ const createServices = (services, serviceNames, categoryObject, categoryName) =>
 const createServiceCounter = (nServices, counterLabel) => {
     const serviceCounter = createNode('span', 'pm__badge');
     addClassPm(serviceCounter, 'service-counter');
-    setAttribute(serviceCounter, ARIA_HIDDEN, true);
     setAttribute(serviceCounter, 'data-servicecounter', nServices);
 
     if (counterLabel) {

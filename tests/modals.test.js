@@ -264,6 +264,29 @@ describe('Preferences modal toggle labels test', () => {
     })
 })
 
+describe('Preferences modal service counter accessibility test', () => {
+
+    beforeAll(() => {
+        api = CookieConsent;
+    })
+
+    afterEach(() => {
+        api.reset(true);
+    })
+
+    it('Service counter should not be hidden from assistive technology', async () => {
+        await api.run(testConfig);
+
+        const serviceCounters = [...document.querySelectorAll('.pm__service-counter')];
+        expect(serviceCounters.length).toBeGreaterThan(0);
+
+        for (const serviceCounter of serviceCounters) {
+            expect(serviceCounter.hasAttribute('aria-hidden')).toBe(false);
+            expect(serviceCounter.closest('button')).toBeInstanceOf(HTMLButtonElement);
+        }
+    })
+})
+
 describe('Modals language switch test', () => {
 
     const translation = (extraButtons) => ({
