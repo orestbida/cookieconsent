@@ -264,6 +264,50 @@ describe('Preferences modal toggle labels test', () => {
     })
 })
 
+describe('Preferences modal service counter accessibility test', () => {
+
+    beforeAll(() => {
+        api = CookieConsent;
+    })
+
+    afterEach(() => {
+        api.reset(true);
+    })
+
+    // Name from content for this fixture's visible button with title text and a
+    // direct counter span. Exclude hidden children and flatten whitespace.
+    const buttonName = (button) => {
+        expect(button.closest('[aria-hidden="true"], [hidden]')).toBeNull();
+        expect(button.matches('[aria-label], [aria-labelledby]')).toBe(false);
+
+        return [...button.childNodes]
+            .filter(node => !node.matches?.('[aria-hidden="true"], [hidden]'))
+            .map(node => node.textContent)
+            .join(' ').trim().replace(/\s+/g, ' ');
+    }
+
+    it('Section buttons should include the service counter in their accessible name', async () => {
+        // The narrow bar layout hides badges. Use the wide bar at desktop width.
+        await api.run({
+            ...testConfig,
+            guiOptions: {preferencesModal: {layout: 'bar wide'}}
+        });
+        api.showPreferences();
+
+        const serviceCounters = [...document.querySelectorAll('.pm--wide .pm__service-counter')];
+        expect(serviceCounters.length).toBeGreaterThan(0);
+
+        for (const serviceCounter of serviceCounters) {
+            const button = serviceCounter.closest('button');
+            expect(button).toBeInstanceOf(HTMLButtonElement);
+            const counterText = serviceCounter.textContent.trim();
+            expect(counterText).not.toBe('');
+            expect(buttonName(button)).toContain(counterText);
+            expect(serviceCounter.hasAttribute('aria-hidden')).toBe(false);
+        }
+    })
+})
+
 describe('Modals language switch test', () => {
 
     const translation = (extraButtons) => ({
