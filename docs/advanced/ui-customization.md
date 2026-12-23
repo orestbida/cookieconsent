@@ -104,6 +104,8 @@ You can create your own theme by overriding the plugin's CSS variables. The dark
 | `--cc-cookie-category-block-hover-border`      | Section with a toggle on hover: border                         | `#e9eff4`                            | `#232a2f`                           |
 | `--cc-cookie-category-expanded-block-bg`       | Expanded section: background                                   | `transparent`                        | `transparent`                       |
 | `--cc-cookie-category-expanded-block-hover-bg` | Expanded section on hover: background                          | `#dee4e9`                            | `var(--cc-toggle-readonly-bg)`      |
+| `--cc-toggle-arrow-bg`                         | Arrow of an expandable section: background                     | `var(--cc-toggle-readonly-bg)`       | `var(--cc-toggle-readonly-bg)`      |
+| `--cc-toggle-arrow-color`                      | Arrow of an expandable section: icon                           | `var(--cc-btn-secondary-color)`      | `var(--cc-btn-secondary-color)`     |
 | `--cc-section-category-border`                 | Default value of other section variables, in the color schemes | `var(--cc-cookie-category-block-bg)` | `#1e2428`                           |
 
 #### Footer
