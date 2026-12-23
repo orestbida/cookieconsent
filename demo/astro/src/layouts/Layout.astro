@@ -1,0 +1,32 @@
+---
+const { title } = Astro.props;
+---
+
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{title}</title>
+</head>
+<body>
+    <header>
+        <nav>
+            <a href="/">Home</a> | <a href="/about">About</a>
+        </nav>
+    </header>
+
+    <main>
+        <slot />
+    </main>
+
+    <footer>
+        <button type="button" data-cc="show-preferencesModal">Cookie preferences</button>
+    </footer>
+
+    <script>
+        import { runCookieConsent } from '../cookieconsent-config';
+        runCookieConsent();
+    </script>
+</body>
+</html>

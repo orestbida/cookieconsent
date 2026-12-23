@@ -11,7 +11,7 @@ $service-toggle-knob-height: 19px;
 $service-toggle-knob-width: 42px;
 $service-toggle-knob-icon-width: 1.7px;
 
-:root{
+:root, :host {
     --cc-pm-toggle-border-radius: 4em;
 }
 
@@ -98,7 +98,6 @@ $service-toggle-knob-icon-width: 1.7px;
     .pm__body{
         flex: 1;
         overflow-y: auto;
-        overflow-y: overlay;
     }
 
     .pm__section,
@@ -341,8 +340,10 @@ $service-toggle-knob-icon-width: 1.7px;
         position: absolute;
         cursor: pointer;
         display: block;
-        top: 0;
+        top: 50%;
         left: 0;
+        min-height: 24px;
+        translate: 0 -50%;
         margin: 0;
         border: 0;
 

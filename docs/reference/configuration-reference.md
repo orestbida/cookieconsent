@@ -5,6 +5,182 @@ Overview of all the available configuration options.
 All the examples in this section are partial code snippets. They do not represent full/valid configurations.
 :::
 
+::: details Full example
+A complete config that uses most options. The commented lines are optional settings you can turn on.
+
+```javascript
+/**
+ * All config. options available here:
+ * https://cookieconsent.orestbida.com/reference/configuration-reference.html
+ */
+CookieConsent.run({
+
+    // root: 'body',
+    // autoShow: true,
+    // disablePageInteraction: true,
+    // hideFromBots: true,
+    // mode: 'opt-in',
+    // revision: 0,
+
+    cookie: {
+        name: 'cc_cookie',
+        // domain: location.hostname,
+        // path: '/',
+        // sameSite: "Lax",
+        // expiresAfterDays: 182,
+    },
+
+    // https://cookieconsent.orestbida.com/reference/configuration-reference.html#guioptions
+    guiOptions: {
+        consentModal: {
+            layout: 'cloud inline',
+            position: 'bottom center',
+            equalWeightButtons: true,
+            flipButtons: false
+        },
+        preferencesModal: {
+            layout: 'box',
+            equalWeightButtons: true,
+            flipButtons: false
+        }
+    },
+
+    onFirstConsent: ({cookie}) => {
+        console.log('onFirstConsent fired',cookie);
+    },
+
+    onConsent: ({cookie}) => {
+        console.log('onConsent fired!', cookie)
+    },
+
+    onChange: ({changedCategories, changedServices}) => {
+        console.log('onChange fired!', changedCategories, changedServices);
+    },
+
+    onModalReady: ({modalName}) => {
+        console.log('ready:', modalName);
+    },
+
+    onModalShow: ({modalName}) => {
+        console.log('visible:', modalName);
+    },
+
+    onModalHide: ({modalName}) => {
+        console.log('hidden:', modalName);
+    },
+
+    categories: {
+        necessary: {
+            enabled: true,  // this category is enabled by default
+            readOnly: true  // this category cannot be disabled
+        },
+        analytics: {
+            autoClear: {
+                cookies: [
+                    {
+                        name: /^_ga/,   // regex: match all cookies starting with '_ga'
+                    },
+                    {
+                        name: '_gid',   // string: exact cookie name
+                    }
+                ]
+            },
+
+            // https://cookieconsent.orestbida.com/reference/configuration-reference.html#category-services
+            services: {
+                ga: {
+                    label: 'Google Analytics',
+                    onAccept: () => {},
+                    onReject: () => {}
+                },
+                youtube: {
+                    label: 'Youtube Embed',
+                    onAccept: () => {},
+                    onReject: () => {}
+                },
+            }
+        },
+        ads: {}
+    },
+
+    language: {
+        default: 'en',
+        translations: {
+            en: {
+                consentModal: {
+                    title: 'We use cookies',
+                    description: 'We use cookies to make the site work and, with your consent, to understand how you use it.',
+                    acceptAllBtn: 'Accept all',
+                    acceptNecessaryBtn: 'Reject all',
+                    showPreferencesBtn: 'Manage Individual preferences',
+                    // closeIconLabel: 'Reject all and close modal',
+                    footer: `
+                        <a href="#path-to-impressum.html" target="_blank">Impressum</a>
+                        <a href="#path-to-privacy-policy.html" target="_blank">Privacy Policy</a>
+                    `,
+                },
+                preferencesModal: {
+                    title: 'Manage cookie preferences',
+                    acceptAllBtn: 'Accept all',
+                    acceptNecessaryBtn: 'Reject all',
+                    savePreferencesBtn: 'Accept current selection',
+                    closeIconLabel: 'Close modal',
+                    serviceCounterLabel: 'Service|Services',
+                    sections: [
+                        {
+                            title: 'Your Privacy Choices',
+                            description: `In this panel you can express some preferences related to the processing of your personal information. You may review and change expressed choices at any time by resurfacing this panel via the provided link. To deny your consent to the specific processing activities described below, switch the toggles to off or use the “Reject all” button and confirm you want to save your choices.`,
+                        },
+                        {
+                            title: 'Strictly Necessary',
+                            description: 'These cookies are essential for the proper functioning of the website and cannot be disabled.',
+
+                            //this field will generate a toggle linked to the 'necessary' category
+                            linkedCategory: 'necessary'
+                        },
+                        {
+                            title: 'Performance and Analytics',
+                            description: 'These cookies collect information about how you use our website. All of the data is anonymized and cannot be used to identify you.',
+                            linkedCategory: 'analytics',
+                            cookieTable: {
+                                caption: 'Cookie table',
+                                headers: {
+                                    name: 'Cookie',
+                                    domain: 'Domain',
+                                    desc: 'Description'
+                                },
+                                body: [
+                                    {
+                                        name: '_ga',
+                                        domain: location.hostname,
+                                        desc: 'Description 1',
+                                    },
+                                    {
+                                        name: '_gid',
+                                        domain: location.hostname,
+                                        desc: 'Description 2',
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            title: 'Targeting and Advertising',
+                            description: 'These cookies are used to make advertising messages more relevant to you and your interests. The intention is to display ads that are relevant and engaging for the individual user and thereby more valuable for publishers and third party advertisers.',
+                            linkedCategory: 'ads',
+                        },
+                        {
+                            title: 'More information',
+                            description: 'For any queries in relation to my policy on cookies and your choices, please <a href="#contact-page">contact us</a>'
+                        }
+                    ]
+                }
+            }
+        }
+    }
+});
+```
+:::
+
 
 ## root
 
@@ -28,19 +204,19 @@ Changes the scripts' activation logic when consent is not valid.
 * **Default**: `'opt-in'`
 * **Details**:
 
-    `opt-in`: scripts — configured under a specific category — will run only if the user accepts that category (GDPR compliant).
+    `opt-in`: the scripts of a category run only if the user accepts that category (GDPR compliant).
 
-    `opt-out`: scripts — configured under a specific category which has `enabled: true` — will run automatically (it is generally not GDPR compliant).
+    `opt-out`: the scripts of a category with `enabled: true` run right away (generally not GDPR compliant).
     Once the user has provided consent, this option is ignored.
 
 * **Example**:
 
     Setting the mode on a per-country basis (concept):
     ```javascript
-    const euCountries = ['DE', 'FR', 'IT',  ...];
+    const euCountries = ['DE', 'FR', 'IT' /* ... */];
     const userCountry = "IT";
 
-    const dynamicMode = euCountries.contains(userCountry) ? 'opt-in' : 'opt-out';
+    const dynamicMode = euCountries.includes(userCountry) ? 'opt-in' : 'opt-out';
 
     CookieConsent.run({
         mode: dynamicMode
@@ -78,7 +254,7 @@ Manages consent revisions; useful if you'd like to ask your users again for cons
 
 ## manageScriptTags
 
-Intercepts all `<script>` tags with a `data-category` attribute, and enables them based on the accepted categories.  Check out the [scripts management](/advanced/manage-scripts.html#using-script-tags) section for details and examples.
+Intercepts all `<script>` tags with a `data-category` attribute, and enables them based on the accepted categories.  Check out the [scripts management](/advanced/manage-scripts.html#how-to-block-manage-a-script-tag) section for details and examples.
 
 - **Type**: `boolean`
 - **Default**: `true`
@@ -104,6 +280,18 @@ Stops the plugin's execution when a bot/crawler is detected, to prevent them fro
 
 - **Type**: `boolean`
 - **Default**: `true`
+
+
+## respectGpc
+
+Honors the browser's [Global Privacy Control](https://globalprivacycontrol.org/) signal (`navigator.globalPrivacyControl`). Until the user makes a choice:
+- categories marked as [`enabled`](#category-enabled) are treated as disabled, so their scripts don't run in `opt-out` mode
+- the consent modal is not shown automatically; you can still open it via `show()` or `showPreferences()`
+
+No cookie is set and no consent callback is fired because of the signal alone. Once the user makes a choice, it always takes precedence over the signal.
+
+- **Type**: `boolean`
+- **Default**: `false`
 
 
 ## disablePageInteraction
@@ -159,6 +347,8 @@ Customize the plugin's cookie.
 ### cookie.domain
 
 Current domain/subdomain's name, retrieved automatically.
+
+Set it to an empty string to leave out the `Domain` attribute, so that the cookie is only available on the current host and not on its subdomains.
 
 - **Type**: `string`
 - **Default**: `window.location.hostname`
@@ -274,20 +464,20 @@ This callback function is also executed on revision change.
 
 ## onChange
 
-Callback function executed when the user's preferences — such as accepted categories and services — change.
+Callback function executed when the user changes their preferences, such as the accepted categories or services.
 
 - **Type**:
   ```javascript
   function({
       cookie: {},   // same as CookieConsent.getCookie()
       changedCategories: string[],
-      changedPreferences: {[category: string]: string[]}
+      changedServices: {[category: string]: string[]}
   }): void
   ```
 - **Example**: <br>
     ```javascript
     CookieConsent.run({
-        onChange: ({cookie, changedCategories, changedPreferences}) => {
+        onChange: ({cookie, changedCategories, changedServices}) => {
             if(changedCategories.includes('analytics')){
 
                 if(CookieConsent.acceptedCategory('analytics')){
@@ -295,13 +485,14 @@ Callback function executed when the user's preferences — such as accepted cate
                 }else{
                     // the analytics category was just disabled
                 }
+            }
 
-                if(changedServices['analytics'].includes('Google Analytics')){
-                    if(CookieConsent.acceptedService('Google Analytics', 'analytics')){
-                        // Google Analytics was just enabled
-                    }else{
-                        // Google Analytics was just disabled
-                    }
+            // 'ga' is the service's key in categories.analytics.services
+            if(changedServices['analytics'].includes('ga')){
+                if(CookieConsent.acceptedService('ga', 'analytics')){
+                    // Google Analytics was just enabled
+                }else{
+                    // Google Analytics was just disabled
                 }
             }
         }
@@ -368,7 +559,8 @@ Callback function executed when one of the modals is created and appended to the
 - **Type**:
     ```javascript
     function({
-        modalName: string
+        modalName: string,
+        modal: HTMLElement
     }): void
     ```
 
@@ -510,7 +702,7 @@ Use to define your cookie categories.
         enabled?: boolean,
         readOnly?: boolean,
         autoClear?: AutoClear,
-        services?: Service[]
+        services?: {[service: string]: Service}
     }}
     ```
 
@@ -531,6 +723,11 @@ Mark the category as enabled by default.
 
 - **Type**: `boolean`
 - **Default**: `false`
+- **Details**:
+
+    The category's toggle is pre-selected in the preferences modal, but the category is not accepted until the user makes a choice: [acceptedCategory](/reference/api-reference.html#acceptedcategory) returns `false` until then.
+
+    In `opt-in` mode (default), its scripts only run after the user accepts the category. In `opt-out` mode, they run right away. See [mode](#mode).
 - **Example**: <br>
     ```javascript
     CookieConsent.run({
@@ -721,7 +918,7 @@ Set the current language dynamically.
 - **Values**: `'document'`, `'browser'`
 - **Details**: <br>
     - `'document'`: retrieve language from the `lang` attribute (e.g. `<html lang="en-US">`)
-    - `'browser'`: retrieve the user's browser language via `navigator.language`
+    - `'browser'`: use the first of the user's preferred browser languages (`navigator.languages`) that has a translation
 
     ::: info
     The detected language will be used only if a valid translation is defined, otherwise the plugin will fallback to the `default` language.
@@ -806,7 +1003,7 @@ Define the translation(s) content.
             default: 'en',
             translations: {
                 en: async () => {
-                    const res = fetch('path-to-json-translation');
+                    const res = await fetch('path-to-json-translation');
                     return await res.json();
                 }
             }

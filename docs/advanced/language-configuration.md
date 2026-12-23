@@ -111,7 +111,7 @@ You can set up multiple languages by following the same steps!
 
 ## Inline translations
 
-An inline translation is easier to implement, but might also make the configuration harder to manage — especially if you have a lot of translations.
+An inline translation is easier to implement, but might also make the configuration harder to manage, especially if you have a lot of translations.
 
 ```javascript
 CookieConsent.run({

@@ -10,7 +10,16 @@ Available callbacks:
 - `onModalHide`
 - `onModalReady`
 
-<br>
+When the consent callbacks run:
+
+| What happens | Callbacks, in this order |
+| --- | --- |
+| The user makes their first choice | `onFirstConsent`, `onConsent` |
+| A page loads, and the consent is valid | `onConsent` |
+| The user changes their choice later | `onChange`, only if a category or service changed |
+| The revision changes, or the cookie expires | like a first choice |
+
+In `opt-out` mode, the first choice also fires `onChange` if it differs from the categories that were enabled by default.
 
 ## onFirstConsent
 This event is triggered only the very first time that the user expresses their choice of consent (accept/reject).
@@ -35,7 +44,7 @@ This event is triggered only the very first time that the user expresses their c
     ```
 
 ## onConsent
-This event is triggered the very first time the user expresses their choice of consent — just like `onFirstConsent` — but also **on every subsequent page load**.
+This event is triggered the first time the user makes their choice, like `onFirstConsent`, and also **on every later page load**.
 
 - **Example** <br>
 

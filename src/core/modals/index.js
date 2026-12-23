@@ -1,5 +1,6 @@
 import { globalObj } from '../global';
-import { createNode, isString, addDataButtonListeners } from '../../utils/general';
+import { addDataButtonListeners } from '../../utils/data-buttons';
+import { createNode } from '../../utils/dom';
 import { createConsentModal } from './consentModal';
 import { createPreferencesModal } from './preferencesModal';
 import { DIV_TAG } from '../../utils/constants';
@@ -16,13 +17,8 @@ export const createMainContainer = () => {
 
     handleRtlLanguage();
 
-    let root = globalObj._state._userConfig.root;
-
-    if (root && isString(root))
-        root = document.querySelector(root);
-
     // Append main container to dom
-    (root || dom._document.body).appendChild(dom._ccMain);
+    (dom._rootEl || dom._document.body || dom._htmlDom).appendChild(dom._ccMain);
 };
 
 /**
@@ -31,7 +27,7 @@ export const createMainContainer = () => {
 export const generateHtml = (api) => {
     addDataButtonListeners(null, api, createPreferencesModal, createMainContainer);
 
-    if (globalObj._state._invalidConsent)
+    if (globalObj._state._invalidConsent && !globalObj._config.lazyHtmlGeneration)
         createConsentModal(api, createMainContainer);
 
     if (!globalObj._config.lazyHtmlGeneration)

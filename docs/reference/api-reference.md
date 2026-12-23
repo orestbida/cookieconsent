@@ -11,7 +11,7 @@ Configures the plugin with the provided config. object.
     ```
 - **Details**
 
-    The `config` argument is required and must contain — at least — the [`categories`](/reference/configuration-reference.html#categories) and [`language`](/reference/configuration-reference.html#language) properties.
+    The `config` argument is required and must contain at least the [`categories`](/reference/configuration-reference.html#categories) and [`language`](/reference/configuration-reference.html#language) properties.
 
 - **Example**
     ```javascript
@@ -143,6 +143,10 @@ Returns `true` if the specified category was accepted, otherwise `false`.
     function(categoryName: string): boolean
     ```
 
+- **Details**
+
+    In `opt-out` mode, before the user makes a choice, it returns `true` for the categories that are enabled by default.
+
 - **Examples**
     ```javascript
     if(CookieConsent.acceptedCategory('analytics')){
@@ -195,9 +199,13 @@ Returns `true` if the service inside the category is accepted, otherwise `false`
     ): boolean
     ```
 
+- **Details**
+
+    `serviceName` is the service's key in the [`services`](/reference/configuration-reference.html#category-services) object (or the value of the `data-service` attribute), not its `label`.
+
 - **Examples**
     ```javascript
-    if(CookieConsent.acceptedService('Google Analytics', 'analytics')){
+    if(CookieConsent.acceptedService('ga', 'analytics')){
         // great
     }else{
         // not so great
@@ -348,11 +356,12 @@ Returns the plugin's own cookie, or just one of the fields.
         categories: string[],
         revision: number,
         data: any,
-        consentId: string
+        consentId: string,
         consentTimestamp: string,
         lastConsentTimestamp: string,
         languageCode: string,
-        services: {[key: string]: string[]}
+        services: {[key: string]: string[]},
+        expirationTime: number
     }
     ```
 
