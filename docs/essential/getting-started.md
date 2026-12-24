@@ -65,7 +65,22 @@ CookieConsent.run({
                         {
                             title: 'Performance and analytics',
                             description: 'These cookies collect information about how you use our website.',
-                            linkedCategory: 'analytics'
+                            linkedCategory: 'analytics',
+                            cookieTable: {
+                                caption: 'Analytics cookies',
+                                headers: {
+                                    name: 'Name',
+                                    description: 'Purpose',
+                                    duration: 'Duration'
+                                },
+                                body: [
+                                    {
+                                        name: 'example_analytics',
+                                        description: 'Example analytics cookie',
+                                        duration: '1 day'
+                                    }
+                                ]
+                            }
                         },
                         {
                             title: 'More information',
@@ -79,7 +94,11 @@ CookieConsent.run({
 });
 ```
 
-Open the page: the consent modal shows up.
+Open the page: the consent modal shows up. Choose **Manage preferences** and expand the analytics section to see the cookie table.
+
+The optional `cookieTable` lists cookies for visitors. Each row in `body` uses keys from `headers`, which define the columns and their labels. Replace the example cookie name, purpose and duration with the actual cookies used by your website. Omit the table if the section does not need one.
+
+The table only displays information: it does not detect, block or delete cookies. `linkedCategory` connects the section's toggle to the analytics category; use the following script-management step to control when analytics scripts run. See [Cookie table configuration](/reference/configuration-reference.html#translation-preferencesmodal-sections) for the full options.
 
 ::: tip
 The [Configuration reference](/reference/configuration-reference) has every option, and a full example. You can also keep your translations in [separate files](/advanced/language-configuration.html#external-translations).
