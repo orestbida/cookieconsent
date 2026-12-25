@@ -26,7 +26,7 @@ export const getAvailableLanguage = (languageCode) => {
     /**
      * @type {string}
      */
-    let language = languageCode.slice(0, 2);
+    let language = languageCode.split(/[-_]/)[0];
 
     if (hasTranslation(language))
         return language;
