@@ -56,6 +56,20 @@ describe('Test language utils', () => {
         expect(getAvailableLanguage('en-GB')).toBe('en');
     });
 
+    it("Should match the whole primary subtag, not only its first two letters", () => {
+        globalObj._state._allTranslations = {
+            fi: {},
+            fil: {}
+        }
+        expect(getAvailableLanguage('fil-PH')).toBe('fil');
+
+        globalObj._state._allTranslations = {
+            fi: {}
+        }
+        expect(getAvailableLanguage('fil-PH')).toBe(null);
+        expect(getAvailableLanguage('fi_FI')).toBe('fi');
+    });
+
     it("Should return null when translation is not defined", () => {
         globalObj._state._allTranslations = {
             en: {}
