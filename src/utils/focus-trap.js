@@ -75,7 +75,7 @@ export const handleFocusTrap = (modal) => {
  * Note: any of the below focusable elements, which has the attribute tabindex="-1" AND is either
  * the first or last element of the modal, won't receive focus during "open/close" modal
  */
-const focusableTypesSelector = ['[href]', BUTTON_TAG, 'input', 'details', '[tabindex]']
+const focusableTypesSelector = ['[href]', BUTTON_TAG, 'input', 'select', 'textarea', 'details', '[tabindex]']
     .map(selector => selector+':not([tabindex="-1"])').join(',');
 
 export const getFocusableElements = (root) => querySelectorAll(root, focusableTypesSelector);

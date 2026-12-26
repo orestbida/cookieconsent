@@ -139,6 +139,30 @@ describe('Modal focus trap', () => {
         expect(document.activeElement).toBe(globalObj._dom._pmDivTabindex);
     });
 
+    it.each(['select', 'textarea'])('Should include a footer %s in the tab order', async (tag) => {
+        CookieConsent.reset(true);
+        const config = deepCopy(testConfig);
+        config.autoShow = false;
+        config.language.translations.it.consentModal.footer = `<${tag} id="footer-control"></${tag}>`;
+        await CookieConsent.run(config);
+        CookieConsent.show(true);
+        jest.advanceTimersByTime(200);
+
+        const { _cm, _cmShowPreferencesBtn } = globalObj._dom;
+        const [first] = globalObj._state._cmFocusableElements;
+        const control = _cm.querySelector('#footer-control');
+        const pressTab = (element) => {
+            element.focus();
+            const event = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+            element.dispatchEvent(event);
+            return event.defaultPrevented;
+        };
+
+        expect(pressTab(_cmShowPreferencesBtn)).toBe(false);
+        expect(pressTab(control)).toBe(true);
+        expect(document.activeElement).toBe(first);
+    });
+
     it('Should wrap Shift+Tab from the consent modal initial focus target', () => {
         CookieConsent.hidePreferences();
         CookieConsent.show();
