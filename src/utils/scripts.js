@@ -28,7 +28,7 @@ export const manageExistingScripts = () => {
         _allCategoryNames,
         _allDefinedServices,
         _allScriptTags,
-        _lastChangedCategoryNames,
+        _readOnlyCategories
     } = globalObj._state;
 
     /**
@@ -100,29 +100,40 @@ export const manageExistingScripts = () => {
             ? elContains(_acceptedServices[currScriptCategory], currScriptService)
             : false;
 
-        const categoryWasJustEnabled = () => !currScriptService
+        /**
+         * ReadOnly categories are always accepted,
+         * so their negated scripts must never run
+         */
+        const readOnlyCategory = elContains(_readOnlyCategories, currScriptCategory);
+
+        const categoryEnabled = !currScriptService
             && !currScriptInfo._runOnDisable
             && categoryAccepted;
 
-        const serviceWasJustEnabled = () => currScriptService
+        const serviceEnabled = currScriptService
             && !currScriptInfo._runOnDisable
             && serviceAccepted;
 
-        const categoryWasJustDisabled = () => !currScriptService
+        /**
+         * A negated category script must run whenever the category is not
+         * accepted, thus also on page load when no consent was given yet,
+         * and not only at the moment the consent is refused
+         */
+        const categoryDisabled = !readOnlyCategory
+            && !currScriptService
             && currScriptInfo._runOnDisable
-            && !categoryAccepted
-            && elContains(_lastChangedCategoryNames, currScriptCategory);
+            && !categoryAccepted;
 
-        const serviceWasJustDisabled = () => currScriptService
+        const serviceWasJustDisabled = currScriptService
             && currScriptInfo._runOnDisable
             && !serviceAccepted
             && elContains(_lastChangedServices[currScriptCategory] || [], currScriptService);
 
         const shouldRunScript =
-            categoryWasJustEnabled()
-            || categoryWasJustDisabled()
-            || serviceWasJustEnabled()
-            || serviceWasJustDisabled();
+            categoryEnabled
+            || categoryDisabled
+            || serviceEnabled
+            || serviceWasJustDisabled;
 
         if (shouldRunScript) {
             currScriptInfo._executed = true;

@@ -694,12 +694,15 @@ export const run = async (userConfig) => {
         }
         //{{END: GUI}}
 
-        if (consentIsValid) {
-            manageExistingScripts();
+        /**
+         * Scripts are managed even without a valid consent, so that
+         * negated categories (e.g. `data-category="!analytics"`) can run
+         * on page load when consent was not given
+         */
+        manageExistingScripts();
+
+        if (consentIsValid)
             fireEvent(_customEvents._onConsent);
-        } else if (_config.mode === OPT_OUT_MODE) {
-            manageExistingScripts();
-        }
 
         //{{START: GUI}}
         if (translationError)
