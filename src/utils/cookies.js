@@ -7,6 +7,7 @@ import {
     arrayDiff,
     deepCopy,
     elContains,
+    getKeys,
     indexOf
 } from './collections';
 import { debug } from './debug';
@@ -63,10 +64,15 @@ export const autoclearCookiesHelper = (isFirstConsent) => {
     const categoriesToClear = getCategoriesWithCookies(isFirstConsent);
 
     /**
-     * Clear cookies for each disabled service
+     * Clear cookies for each disabled service. On the first consent there is
+     * no previous choice to compare with, so check all the services
      */
     for (const categoryName in state._lastChangedServices) {
-        for (const serviceName of state._lastChangedServices[categoryName]) {
+        const serviceNames = isFirstConsent
+            ? getKeys(state._allDefinedServices[categoryName])
+            : state._lastChangedServices[categoryName];
+
+        for (const serviceName of serviceNames) {
             const service = state._allDefinedServices[categoryName][serviceName];
             const serviceCookies = service && service.cookies;
             const serviceIsDisabled = !elContains(state._acceptedServices[categoryName], serviceName);
