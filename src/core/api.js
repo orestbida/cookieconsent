@@ -569,6 +569,9 @@ const retrieveState = () => {
 
     let cookieValue = getPluginCookie();
 
+    state._validRevision = true;
+    state._acceptedCategories = [];
+
     /**
      * An expired localStorage item counts as no consent, like an expired cookie
      */
@@ -653,6 +656,21 @@ const retrieveState = () => {
 };
 
 /**
+ * Resolves when the prerendered page is shown to the visitor
+ * https://developer.chrome.com/docs/web-platform/prerender-pages
+ */
+const activation = () => new Promise(resolve => document.prerendering
+    ? document.addEventListener('prerenderingchange', resolve, { once: true })
+    : resolve()
+);
+
+/**
+ * True if the choice was saved or changed on another page
+ */
+const savedChoiceChanged = () =>
+    JSON.stringify(getPluginCookie()) !== JSON.stringify(globalObj._state._savedCookieContent);
+
+/**
  * Will run once and only if modals do not exist.
  * @param {import("./global").UserConfig} userConfig
  */
@@ -673,9 +691,11 @@ export const run = async (userConfig) => {
         if (_state._botAgentDetected)
             return;
 
+        const prerendered = document.prerendering;
+
         retrieveState();
 
-        const consentIsValid = validConsent();
+        let consentIsValid = validConsent();
 
         //{{START: GUI}}
         let translationError;
@@ -684,7 +704,22 @@ export const run = async (userConfig) => {
         const translationLoaded = await loadTranslationData().catch((error) => {
             translationError = error;
         });
+        //{{END: GUI}}
 
+        if (prerendered) {
+            await activation();
+
+            // reset() was called in the meantime
+            if (_state !== globalObj._state)
+                return;
+
+            if (savedChoiceChanged()) {
+                retrieveState();
+                consentIsValid = validConsent();
+            }
+        }
+
+        //{{START: GUI}}
         if (translationLoaded) {
             generateHtml(miniAPI);
 
