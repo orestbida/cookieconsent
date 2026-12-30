@@ -202,8 +202,15 @@ export const manageExistingScripts = () => {
 export const retrieveEnabledCategoriesAndServices = () => {
     const state = globalObj._state;
 
+    state._defaultEnabledCategories = [];
+
     for (const categoryName of state._allCategoryNames) {
         const category = state._allDefinedCategories[categoryName];
+
+        state._enabledServices[categoryName] = [];
+
+        if (!category.readOnly)
+            state._acceptedServices[categoryName] = [];
 
         if (category.readOnly || (category.enabled && !isGpcOptOutActive())) {
             state._defaultEnabledCategories.push(categoryName);
